@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- The GitHub token lives in this page's localStorage, so limit where the page can send data. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://avatars.githubusercontent.com data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Prompt Library Dashboard</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -865,6 +867,13 @@ const OWNER = 'shills81';
 const REPO  = 'Shills-helpful-prompts';
 const API   = 'https://api.github.com';
 
+// Escape text from the GitHub API before it goes into innerHTML.
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function getToken() { return localStorage.getItem('gh_token_prompt_lib'); }
 
 function saveToken() {
@@ -1005,7 +1014,7 @@ function renderPaths(paths) {
   }
   el.innerHTML = paths.map(p => `
     <div class="list-row">
-      <div class="name" title="${p.path}">${p.path.replace(`/${OWNER}/${REPO}/`, '')}</div>
+      <div class="name" title="${esc(p.path)}">${esc(p.path.replace(`/${OWNER}/${REPO}/`, ''))}</div>
       <div class="count">${p.count.toLocaleString()} <span style="color:#334155">/ ${p.uniques}u</span></div>
     </div>
   `).join('');
@@ -1019,7 +1028,7 @@ function renderReferrers(refs) {
   }
   el.innerHTML = refs.map(r => `
     <div class="list-row">
-      <div class="name">${r.referrer}</div>
+      <div class="name">${esc(r.referrer)}</div>
       <div class="count">${r.count.toLocaleString()} <span style="color:#334155">/ ${r.uniques}u</span></div>
     </div>
   `).join('');
@@ -1078,9 +1087,9 @@ function renderLeaderboard(stars, forks) {
     return `
       <div class="lb-row">
         <div class="lb-rank ${rankClass}">${rankLabel}</div>
-        <img class="lb-avatar" src="${u.avatar}" alt="${u.login}" loading="lazy">
+        <img class="lb-avatar" src="${esc(u.avatar)}" alt="${esc(u.login)}" loading="lazy">
         <div class="lb-info">
-          <div class="lb-name"><a href="https://github.com/${u.login}" target="_blank">@${u.login}</a></div>
+          <div class="lb-name"><a href="https://github.com/${encodeURIComponent(u.login)}" target="_blank" rel="noopener noreferrer">@${esc(u.login)}</a></div>
           <div class="lb-badges">${badges.join('')}</div>
         </div>
         <div class="lb-points"><span>${u.points}</span> pts</div>
